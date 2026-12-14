@@ -1,14 +1,3 @@
-/* ════════════════════════════════════════════════════════
-   채움클래스  —  chaeumclass.com
-   Cloudflare Worker 소스
-
-   포함: 전화 알림 + 방문 통계
-   올리는 곳: 채움클래스 GitHub 저장소
-
-   ※ 저장소에 올릴 때 파일 이름은 worker.js 로 바꿔주세요.
-     다른 사이트 파일과 섞이지 않게 확인하세요.
-   ════════════════════════════════════════════════════════ */
-
 /* ============================================================
    채움클래스 (chaeumclass.com) — 학원 홈페이지 Worker
    ------------------------------------------------------------
@@ -24,8 +13,8 @@ const CFG = {
   tagline: "채워서 완성하는 학습 코칭",
   domain: "https://chaeumclass.com",
   // [TODO] 실제 정보로 교체
-  phone: "010-2337-0458",            // 전화 상담 번호
-  phoneTel: "01023370458",           // tel: 링크용 (숫자만)
+  phone: "010-2337-2458",            // 전화 상담 번호
+  phoneTel: "01023372458",           // tel: 링크용 (숫자만)
   kakaoUrl: "http://pf.kakao.com/_KRAjG/chat", // 카카오톡 채널 주소
   naverFormUrl: "https://naver.me/GieISRs0", // 네이버 폼(없으면 빈칸 → 버튼 숨김)
   kakaoMapKey: "a27e5e07ed05769aae7cdfdefe3b902a", // 카카오 지도 JavaScript 키
@@ -2285,7 +2274,7 @@ function branchApplyForm(c){
     </div>
   </div>
 </section>
-<script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script src="//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <script>
 function btog(b){b.classList.toggle('on');}
 function bpick(k){return [].slice.call(document.querySelectorAll('#branch-apply .chips[data-kind="'+k+'"] .chip.on')).map(function(b){return b.textContent.trim();}).join(', ')||'미선택';}
@@ -2739,7 +2728,7 @@ ${NAV}
 ${FOOTER}
 ${FLOATING}
 
-<script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script src="//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <script>
 function tog(b){b.classList.toggle('on');}
 function pick(kind){return [].slice.call(document.querySelectorAll('.chips[data-kind="'+kind+'"] .chip.on')).map(function(b){return b.textContent.trim();}).join(', ')||'미선택';}
@@ -2963,7 +2952,7 @@ async function submitIndexNowChunk(urlList) {
   return { status: naverStatus };
 }
 
-const _origHandler = {
+export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     const p = url.pathname;
@@ -3086,36 +3075,4 @@ const _origHandler = {
     // 그 외 모든 경로는 홈으로 (단일 페이지 구성)
     return new Response(HOME(), { headers: H });
   }
-};
-
-
-/* ══════════════════════════════════════════════════════════════
-   전화 클릭 → 텔레그램 알림 + 방문 통계
-   모든 HTML 응답의 </body> 앞에 수집 스크립트를 자동으로 넣습니다.
-   ══════════════════════════════════════════════════════════════ */
-
-const TEL_ALERT_TAG =
- '<script defer src="https://tel-aler.thdmsdidfl.workers.dev/t.js" data-site="채움클래스"></' + 'script>';
-
-async function injectTelAlert(res) {
- try {
-  const ct = res.headers.get("content-type") || "";
-  if (!ct.includes("text/html")) return res;
-  let html = await res.text();
-  if (html.indexOf("/t.js") >= 0) return new Response(html, res);
-  if (html.indexOf("</body>") >= 0) {
-   html = html.replace("</body>", TEL_ALERT_TAG + "</body>");
-  } else {
-   html += TEL_ALERT_TAG;
-  }
-  return new Response(html, res);
- } catch (e) {
-  return res;
- }
-}
-
-export default {
- async fetch(request, env, ctx) {
-  return injectTelAlert(await _origHandler.fetch(request, env, ctx));
- }
 };
